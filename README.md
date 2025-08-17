@@ -2,74 +2,53 @@
 
 # Installing Evolution X on Xiaomi Mi 9 (cepheus)
 
-This build uses retrofit dynamic partitioning, and a custom (OrangeFox) recovery image is required for flashing and future updates.
+You need to perform a clean flash when coming from Evolution X 10 or any other ROMs due to device tree changes.
 
-If you're already on the recommended OrangeFox recovery or other recoveries with retrofit metadata support, you can skip this instruction.
+Check out [Evolution X website](https://evolution-x.org/devices/cepheus), XDA thread or Discord for instructions.
 
-tl;dr: [Recommended recovery zip](https://sourceforge.net/projects/cepheus/files/recovery/OrangeFox-cepheus-A14RetrofitMetadata-28012024.zip/download)
+# Obtaining root (recommended): KernelSU-Next with susfs4ksu
 
-* [Clean flashing](#clean-flashing)
-* [Updating from an older Official Evolution X build](#updating-from-an-older-official-evolution-x-build)
-* [Updating from an older Unofficial Evolution X build]()
+You can either download and flash a prebuilt AnyKernel zip, or you can build the kernel yourself.
 
-## Clean flashing
+## Download prebuilt AnyKernel zip
 
-_Users coming from MIUI or other ROMs **MUST** do this to install Evolution X._
+Check out [Releases](https://github.com/tvyiutnhisokewt/cepheus_evox_instructions/releases/latest) to download.
 
-1. Hold Power button + Volume down until device reboots. You should see the fastboot logo.
+## Build your own kernel image
 
-2. Flash the Evolution X recovery from fastboot:
+- You will need to have at least some Linux knowledge to build it yourself.
 
-    `fastboot flash recovery recovery.img`
+- Requirements:
 
-3. Reboot to recovery: type:
+    * Ubuntu, Debian, Arch Linux, or any other Linux distributions/enviroments that can build a Linux kernel
 
-    `fastboot reboot`
+    * At least 20GB of free storage. A decent CPU with a good amount of RAM (about 8GB) is recommended.
 
-    then hold the Volume up button until you see the OrangeFox logo.
+    * Clang 19.0.1: Change [this](https://github.com/Evolution-X-Devices/kernel_xiaomi_cepheus/blob/943ec5b1ef05301e33f3bcdca201e002eed24f68/build_ksun_susfs.sh#L9C1-L9C79) line of the script
 
-    While in Evolution X recovery, go to Apply update > sideload the OrangeFox recovery zip:
+        If you've already synced Evolution X source code, adapt to `/path/to/evox/prebuilts/clang/host/linux-x86/clang-r536225/bin`
 
-    `adb sideload OrangeFox-cepheus-A14RetrofitMetadata-28012024.zip`
+        If you don't have it, refer to [AOSP clang repository](https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/), clone it (use `git clone ... --depth=1` for less size) and adapt to `/path/to/aosp-clang-repo/clang-r536225/bin`
 
-    The device will reboot to recovery itself.
+    * [Clone kernel repository](https://github.com/Evolution-X-Devices/kernel_xiaomi_cepheus)
 
-4. Go to Wipe, tick on all boxes **EXCEPT** "USB-Storage", then swipe to wipe.
+- Steps:
 
-5. Go to Menu > ADB & Sideload > Swipe to Start Sideload. Then sideload the ROM using adb sideload:
+    * cd to the kernel repo
 
-    `adb sideload EvolutionX-...-cepheus-...-Official.zip`
+    * `./build_ksun_susfs.sh`
 
-6. Reboot System and #KeepEvolving
+    * #KeepEvolving
 
-## Updating from an older Official Evolution X build
+# Obtaining root: Magisk
 
-_It is recommended to backup your data before proceeding (older builds are userdebug, this build is user, which you might need to wipe the device)._
+- Get the boot image:
 
-1. Hold Power button > Reboot > Recovery
+    ```bash
+    adb root
+    adb shell "dd if=/dev/block/bootdevice/by-name/boot of=/sdcard/boot.img"
+    ```
 
-2. While in Recovery, go to Apply update > sideload the OrangeFox recovery zip:
+- Run the Magisk app, patch the boot image, reboot to bootloader and flash it.
 
-    `adb sideload OrangeFox-cepheus-A14RetrofitMetadata-28012024.zip`
-
-    The device will reboot to recovery itself.
-
-3. Go to Menu > Reboot > System
-
-4. Check for updates, download and apply from the Updater app in Settings.
-
-## Updating from an older Unofficial Evolution X build
-
-1. Hold Power button > Reboot > Recovery
-
-2. While in Recovery, go to Apply update > sideload the OrangeFox recovery zip:
-
-    `adb sideload OrangeFox-cepheus-A14RetrofitMetadata-28012024.zip`
-
-    The device will reboot to recovery itself.
-
-3. Go to Menu > ADB & Sideload > Swipe to Start Sideload. Then sideload the ROM using adb sideload:
-
-    `adb sideload EvolutionX-...-cepheus-...-Official.zip`
-
-4. Reboot System and #KeepEvolving
+**Remember not to use both KernelSU-Next and Magisk at the same time!!!**
